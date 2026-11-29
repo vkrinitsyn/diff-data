@@ -23,3 +23,5 @@ target
 /.idea/data-diff.iml
 /.idea/modules.xml
 /.idea/vcs.xml
+# the IDE's own files
+.idea/
