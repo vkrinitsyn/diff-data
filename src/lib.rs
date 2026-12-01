@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! diff_data (data-diff): the data of two PostgreSQL databases compared - the SQL (INSERT, UPDATE, DELETE)
 //! that makes a target's rows a reference's ([DataDiff]), and N copies of a table across a cluster ([cluster]).
 //!

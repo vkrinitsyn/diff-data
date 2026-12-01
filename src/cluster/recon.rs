@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! A row's copies across a cluster, as YT Cluster's ytserv compares them (its `state/recon.rs`, the
 //! reference: the first-class side of this module, 2026-11-11). Copied as ytserv has them, so that ytserv
 //! can take them from here without a change in what it computes:

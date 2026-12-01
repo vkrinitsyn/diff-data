@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The cluster compare against a live PostgreSQL: a primary and a node, two databases on one server, made the
 //! same by the repair the module plans - whole, and range by range with ranges small enough to be halved.
 //! Run with `DIFF_DATA_PG="host=127.0.0.1 port=5432 user=postgres" cargo test --test cluster_live`; without

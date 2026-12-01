@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::{fmt, io};
 
 /// What stops a diff. Its message (Display) starts with its code, `DA-Ennn`, and is in the language of

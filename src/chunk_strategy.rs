@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use chrono::NaiveDateTime;
 use tokio_postgres::Client;
 use tracing::debug;

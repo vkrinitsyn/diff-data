@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 use std::collections::{HashMap, HashSet};
 
 use schema_guard_tokio::loader::{load_info_schema, InfoSchemaType, PgTable};

@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! One table compared across the nodes of a cluster - the compares of YT Cluster combined here for reuse
 //! (2026-11-11): ytserv's background reconciliation first ([`recon`]: the row's id and value, the frames'
 //! fold, the vote), ytctl's data diff second ([`diff`]: a node repaired from a primary, on recon's id, value

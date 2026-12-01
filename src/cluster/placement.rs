@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! Which nodes of a YT Cluster hold a table, and why a table cannot be repaired from one primary - from
 //! ytctl's data diff (its `tui/data_diff.rs`, 2026-11-11). The placement row is ytserv's `yt_info('P')`
 //! (its `state/placement.rs` `row_json`): a copy of its format, so change both when the row changes.

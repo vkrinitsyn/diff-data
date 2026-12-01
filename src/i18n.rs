@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! [i18n] diff_data's messages, in locales/<lang>.yml - one file per language, every key in every file -
 //! compiled in: English, Russian and, not reviewed, French, German, Simplified Chinese and Japanese. An error starts with its code, `DA-Ennn`, the same in
 //! every language (documented at docs.dbinvent.com); a progress or a report line has none. The language is

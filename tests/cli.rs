@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The `diff_data` binary as a user runs it: a bad connection string refused with exit code 1, and - with
 //! `DIFF_DATA_PG` set, as for `tests/diff_live.rs` - a whole diff of two databases it creates and drops
 //! (`dd_cli_ref`, `dd_cli_tgt`), its progress and its report on stderr.

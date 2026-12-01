@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! One table of one node made the same as a primary's, row by row - YT Cluster's ytctl data diff (its
 //! `tui/data_diff.rs`), the second-class side of this module, on the first-class side's conventions
 //! ([`super::recon`], ytserv's, 2026-11-11):

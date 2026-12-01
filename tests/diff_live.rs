@@ -1,3 +1,4 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 //! The reference/target diff against a live PostgreSQL: two databases on one server per test, the reference
 //! and the target, compared by the crate's whole flow (`DataDiff`) and by its parts.
 //! Run with `DIFF_DATA_PG="host=127.0.0.1 port=5432 user=postgres" cargo test --test diff_live`; without it

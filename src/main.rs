@@ -1,9 +1,11 @@
+// Copyright (c) 2024 Vladimir Krinitsyn (DBinvent.com)
 #![forbid(unsafe_code)]
 
 //! diff_data's command line: the data diff of two PostgreSQL databases. The data only - a comprehensive
 //! diff, schema and data, is sge's (Schema Guard Enterprise). Its texts are diff_data's ([diff_data::i18n]),
 //! in the language of --locale, else DIFF_DATA_LOCALE, else LANG.
 
+mod banner;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -352,6 +354,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
 
 #[tokio::main]
 async fn main() {
+    // [banner] DBinvent's, on a console run only
+    banner::show("diff-data");
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
