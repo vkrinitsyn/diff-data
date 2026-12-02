@@ -17,7 +17,7 @@
 # F3 one file (--single-file), from the same differences: the same result
 # F4 a schema of its own (--reference-schema / --target-schema): only that schema's tables
 # F5 --ignore-column: a column that differs only there is left; --where: rows outside it are left
-# F6 a target without a reference column is refused, with its error code; a bad connection string
+# F6 a target without a reference column: the table left out, said (DA-E006), the run goes on; a bad connection string
 #    exits 1
 set -uo pipefail
 
@@ -160,18 +160,23 @@ mkdir -p "$WORK/f5"
 check "F5 a row that differs only in an ignored column is left (Bob's email)" "other@example.com" "$(q "$TGT" "select email from customers where id = 2")"
 check "F5 ...one that differs in another is made the reference's (O'Hara)" "O'Hara" "$(q "$TGT" "select name from customers where id = 3")"
 mkdir -p "$WORK/f5w"
-"$BIN" -r "$REF" -t "$TGT" -o "$WORK/f5w/master.sql" --table kv --where "k <> 'y'" --include-delete \
-	--reference-schema s2 --target-schema s2 --no-progress >"$WORK/f5w.log" 2>&1 && apply "$WORK/f5w" master.sql || bad "F5 the diff with --where"
+# a table named by --table is taken as it is written (the schemas apply to a run that names
+# none): s2's, schema-qualified
+"$BIN" -r "$REF" -t "$TGT" -o "$WORK/f5w/master.sql" --table s2.kv --where "k <> 'y'" --include-delete \
+	--no-progress >"$WORK/f5w.log" 2>&1 && apply "$WORK/f5w" master.sql || bad "F5 the diff with --where: $(tail -2 "$WORK/f5w.log" | tr '\n' ' ')"
 check "F5 --where: the row outside it is left" "TWO" "$(q "$TGT" "select v from s2.kv where k = 'y'")"
 check "F5 ...the rows inside it are the reference's" "1" "$(q "$TGT" "select count(*) from s2.kv where k = 'z'")"
 
-# ── F6 refused ──────────────────────────────────────────────────────────────
+# ── F6 a table left out, a bad connection refused ───────────────────────────
 fresh || bad "F6 the databases again"
 q "$TGT" "alter table blobs drop column ratio" >/dev/null
 mkdir -p "$WORK/f6"
 o="$("$BIN" -r "$REF" -t "$TGT" -o "$WORK/f6/master.sql" --table blobs --no-progress 2>&1)"; rc=$?
-[ "$rc" != 0 ] && grep -q 'DA-E[0-9]' <<< "$o" && ok "F6 a target without a reference column is refused, with its code ($rc)" \
-	|| bad "F6 a target without the column ratio: exit $rc, $(tail -2 <<< "$o" | tr '\n' ' ')"
+# a warning, not a stop: the table is left out of the SQL, the run goes on (DA-E006)
+check "F6 a target without a reference column: the run goes on" "0" "$rc"
+grep -q 'DA-E006' <<< "$o" && ok "F6 ...saying the table lacks the column (DA-E006)" || bad "F6 no DA-E006 said: $(tail -2 <<< "$o" | tr '\n' ' ')"
+check "F6 ...and writing no INSERT, UPDATE or DELETE for it" "0" "$(dml "$WORK/f6")"
+grep -q 'DA-E006' "$WORK/f6/master.sql" && ok "F6 ...the warning in the master script too" || bad "F6 the master script says no warning"
 "$BIN" -r "port=notaport" -t "$TGT" -o "$WORK/f6/x.sql" >/dev/null 2>&1; rc=$?
 check "F6 a bad connection string exits 1" "1" "$rc"
 summary
