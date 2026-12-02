@@ -1,0 +1,68 @@
+name: e2e
+
+# [e2e] End to end, as a user runs it: the built `diff_data` on two databases of a real PostgreSQL
+# seeded with known differences, its SQL applied with psql as written, the target then the
+# reference's row for row, a second run finding nothing (e2e/run.sh says what is asserted).
+#
+# One line coverage of it all: `cargo test` - its live tests on the same server - and the binary
+# the e2e runs are built for coverage (cargo llvm-cov show-env), and one report covers both. The
+# gate: coverage.yml's 90% of the lines.
+on:
+  push:
+    branches-ignore: ["dependabot/**"]   # their pull request runs it
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # the live tests' and the e2e's server: each creates and drops its own databases there
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DIFF_DATA_PG: "host=127.0.0.1 port=5432 user=postgres"
+      E2E_WORK: ${{ github.workspace }}/e2e-work
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      # one step, so the coverage environment holds from the build to the report
+      - name: the tests and the end to end, built for coverage
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov clean --workspace
+          cargo test --no-fail-fast
+          cargo build --bins
+          e2e/run.sh
+          cargo llvm-cov report --lcov --output-path lcov-e2e.info
+          cargo llvm-cov report --summary-only | tail -3
+      - name: coverage check, unit and end to end, 90% of the lines
+        run: |
+          source <(cargo llvm-cov show-env --export-prefix)
+          cargo llvm-cov report --summary-only --fail-under-lines 90 | tail -1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-work
+          path: e2e-work/
+          if-no-files-found: ignore
